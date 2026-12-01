@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control Admin • HECHOS29</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --h29-red: #c82b11;
+            --h29-red-dark: #9e1e09;
+            --h29-paper: #faf7f0;
+            --h29-paper-warm: #f2ece0;
+            --h29-yellow: #f4df24;
+            --h29-tape-blue: #1b59b5;
+            --h29-ink: #161616;
+            --h29-ink-soft: #5c574f;
+            --h29-border: rgba(22, 22, 22, 0.14);
+            --h29-green: #009e52;
+            --h29-danger: #d92626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--h29-red);
+            background-image: radial-gradient(circle at top center, rgba(244, 223, 36, 0.12), transparent 55%),
+                              radial-gradient(rgba(22, 22, 22, 0.12) 1px, transparent 0);
+            background-size: 100% 100%, 22px 22px;
+            color: var(--h29-paper);
+            margin: 0;
+            padding: 18px 16px 48px 16px;
+            min-height: 100vh;
+            letter-spacing: -0.2px;
+        }
+
+        .admin-shell {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: rgba(22, 22, 22, 0.35);
+            border: 1px solid rgba(250, 247, 240, 0.18);
+            border-radius: 14px;
+            padding: 14px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .title-main {
+            font-size: 22px;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            margin: 0;
+            color: var(--h29-yellow);
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        .title-sub {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 3.5px;
+            color: var(--h29-paper);
+            text-transform: uppercase;
+            margin-top: 3px;
+            display: block;
+        }
+
+        .badge-admin {
+            background: var(--h29-yellow);
+            color: var(--h29-ink);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 1.2px;
+        }
+
+        .grid-admin {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 22px;
+        }
+
+        @media(min-width: 992px) {
+            .grid-admin { grid-template-columns: 360px 1fr; }
+        }
+
+        .panel {
+            background: var(--h29-paper);
+            color: var(--h29-ink);
+            border: 1px solid rgba(22, 22, 22, 0.18);
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+            height: fit-content;
+            position: relative;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--h29-border);
+            padding-bottom: 9px;
+            color: var(--h29-red);
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--h29-ink-soft);
+            font-weight: 800;
+            margin-bottom: 6px;
+            margin-top: 12px;
+        }
+
+        input, select {
+            width: 100%;
+            background: #ffffff;
+            border: 1.5px solid rgba(22, 22, 22, 0.2);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--h29-ink);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--h29-tape-blue);
+            box-shadow: 0 0 0 3px rgba(27, 89, 181, 0.14);
+            outline: none;
+        }
+
+        .btn {
+            background: var(--h29-ink);
+            color: var(--h29-paper);
+            border: none;
+            padding: 12px 20px;
+            font-weight: 800;
+            border-radius: 8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.9px;
+            width: 100%;
+            margin-top: 16px;
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .btn:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+
+        .btn-cyan {
+            background: var(--h29-tape-blue);
+            color: #ffffff;
+        }
+
+        .btn-add {
+            background: var(--h29-paper-warm);
+            color: var(--h29-ink);
+            border: 1.5px dashed rgba(22, 22, 22, 0.28);
+            padding: 9px;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .dynamic-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 8px;
+            align-items: center;
+        }
+
+        .btn-del {
+            background: var(--h29-danger);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 12px;
+            cursor: pointer;
+            font-weight: 800;
+        }
+
+        .main-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-main-btn {
+            background: rgba(22, 22, 22, 0.28);
+            color: rgba(250, 247, 240, 0.85);
+            border: 1px solid rgba(250, 247, 240, 0.18);
+            padding: 10px 20px;
+            font-weight: 800;
+            border-radius: 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.6px;
+        }
+
+        .tab-main-btn.active {
+            background: var(--h29-yellow);
+            color: var(--h29-ink);
+            border-color: var(--h29-ink);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 15px;
+            background: var(--h29-paper-warm);
+            padding: 5px;
+            border-radius: 10px;
+            border: 1px solid var(--h29-border);
+            flex-wrap: wrap;
+        }
+
+        .admin-tab-btn {
+            flex: 1;
+            min-width: 110px;
+            background: transparent;
+            border: none;
+            color: var(--h29-ink-soft);
+            padding: 8px 10px;
+            font-weight: 800;
+            font-size: 11px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 7px;
+        }
+
+        .admin-tab-btn.active {
+            background: var(--h29-tape-blue);
+            color: #ffffff;
+        }
+
+        .hidden { display: none !important; }
+
+        /* --- COMPONENTES DE LA LIBRERÍA --- */
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .btn-trigger-modal {
+            background: var(--h29-tape-blue);
+            color: #ffffff;
+            font-size: 20px;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .catalog-card {
+            background: var(--h29-paper-warm);
+            border: 1px solid var(--h29-border);
+            border-top: 4px solid var(--h29-tape-blue);
+            border-radius: 10px;
+            padding: 16px;
+            position: relative;
+            color: var(--h29-ink);
+        }
+
+        .catalog-card-title {
+            font-size: 15px;
+            font-weight: 800;
+            margin: 0 0 4px 0;
+            color: var(--h29-ink);
+            padding-right: 68px;
+        }
+
+        .catalog-card-author {
+            font-size: 11px;
+            color: var(--h29-red);
+            text-transform: uppercase;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .catalog-card-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--h29-ink-soft);
+        }
+
+        .catalog-card-meta span strong {
+            color: var(--h29-ink);
+        }
+
+        .catalog-badges {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .badge-file {
+            font-size: 9px;
+            padding: 3px 6px;
+            border-radius: 4px;
+            font-weight: 800;
+            background: rgba(22, 22, 22, 0.08);
+            color: var(--h29-ink-soft);
+        }
+
+        .badge-file.active-file {
+            background: var(--h29-tape-blue);
+            color: #ffffff;
+        }
+
+        /* MODAL FLOTANTE FORMULARIO */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(22, 22, 22, 0.78);
+            backdrop-filter: blur(3px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--h29-paper);
+            color: var(--h29-ink);
+            border: 1px solid rgba(22, 22, 22, 0.2);
+            border-top: 6px solid var(--h29-tape-blue);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 500px;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--h29-ink-soft);
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: 900;
+        }
+
+        .modal-close:hover {
+            color: var(--h29-red);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="admin-shell">
+        <div class="main-header">
+            <div class="logo-area">
+                <h2 class="title-main">HECHOS29</h2>
+                <span class="title-sub">Consola de Administración</span>
+            </div>
+            <div class="badge-admin">LIVE CONTROL</div>
+        </div>
+
+        <div class="main-tabs">
+            <button type="button" class="tab-main-btn active" id="btn-tab-cronograma" onclick="switchMainTab('cronograma')">Cronograma General</button>
+            <button type="button" class="tab-main-btn" id="btn-tab-libreria" onclick="switchMainTab('libreria')">Librería de Canciones</button>
+        </div>
+
+        <div class="grid-admin" id="section-cronograma">
+            <div class="panel">
+                <div class="panel-title">Controles del Altar en Vivo</div>
+                <form id="form-live">
+                    <label>Canción Actual</label>
+                    <input type="text" id="live-title-inp" placeholder="Ej: Doble Porción" required>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div><label>Tono</label><input type="text" id="live-key-inp" required></div>
+                        <div><label>BPM</label><input type="number" id="live-bpm-inp" required></div>
+                    </div>
+                    <label>Secuencia</label>
+                    <input type="text" id="live-seq-inp">
+                    <label>Siguiente Canción</label>
+                    <input type="text" id="live-next-inp">
+                    <button type="submit" class="btn btn-cyan">Actualizar Altar Ahora</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title">Editar Canciones y Músicos por Bloque</div>
+                <div class="admin-tabs">
+                    <button type="button" class="admin-tab-btn active" onclick="switchAdminBlock('sabado', 'am', this)">Sábado AM</button>
+                    <button type="button" class="admin-tab-btn" onclick="switchAdminBlock('sabado', 'pm', this)">Sábado PM</button>
+                    <button type="button" class="admin-tab-btn" onclick="switchAdminBlock('domingo', 'am', this)">Domingo 6 Dic • AM</button>
+                </div>
+                <h3 id="block-display-title" style="font-size: 16px; margin: 10px 0; color: var(--h29-tape-blue); font-weight: 900;">Editando: SÁBADO • SERVICIO AM</h3>
+                <form id="form-cronograma">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px;">
+                        <div>
+                            <h4 style="margin: 0; font-size: 12px; text-transform: uppercase; color: var(--h29-ink-soft); font-weight: 800;">Setlist</h4>
+                            <div id="songs-container" style="margin-top: 10px;"></div>
+                            <button type="button" class="btn btn-add" onclick="addSongRow()">+ Adjuntar desde Librería</button>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0; font-size: 12px; text-transform: uppercase; color: var(--h29-ink-soft); font-weight: 800;">Músicos</h4>
+                            <div id="team-container" style="margin-top: 10px;"></div>
+                            <button type="button" class="btn btn-add" onclick="addTeamRow()">+ Agregar Integrante</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn" onclick="saveCronogramaBlock()">Guardar Bloque Seleccionado</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel hidden" id="section-libreria">
+            <div class="panel-title">Catálogo de Canciones Globales</div>
+            
+            <div class="search-container">
+                <input type="text" id="lib-search-input" placeholder="Buscar canciones por título o autor..." oninput="filterCatalog()">
+                <button type="button" class="btn-trigger-modal" onclick="toggleModal(true)" title="Subir nueva canción">+</button>
+            </div>
+
+            <div class="catalog-grid" id="catalog-container"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="upload-modal">
+        <div class="modal-content">
+            <button type="button" class="modal-close" onclick="toggleModal(false)">✕</button>
+            <div class="panel-title" style="border: none; margin-bottom: 5px;">Nueva Canción de Catálogo</div>
+            <form id="form-upload-libreria">
+                <label>Título Oficial de la Canción</label>
+                <input type="text" id="lib-title" placeholder="Ej: Ruido de Oleada" required>
+                
+                <label>Autor / Ministerio</label>
+                <input type="text" id="lib-author" placeholder="Ej: Miel San Marcos, Elevate, Altar" required>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div><label>Tono Base</label><input type="text" id="lib-key" placeholder="Ej: F#" required></div>
+                    <div><label>BPM</label><input type="number" id="lib-bpm" placeholder="Ej: 74" required></div>
+                </div>
+
+                <label>Archivo MP3 (Audio / Track)</label>
+                <input type="file" id="lib-mp3" accept="audio/*">
+
+                <label>Cifrado / Letra (PDF)</label>
+                <input type="file" id="lib-pdf" accept="application/pdf">
+
+                <button type="submit" class="btn btn-cyan" id="btn-upload-lib" style="background: var(--h29-green); margin-top: 20px;">Subir y Registrar Canción</button>
+            </form>
+        </div>
+    </div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, getDocs, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCz_GNFN6YvRoztJwZlu4bTZbKYz8XgFZA",
+        authDomain: "hechos29-43aa5.firebaseapp.com",
+        projectId: "hechos29-43aa5",
+        storageBucket: "hechos29-43aa5.firebasestorage.app",
+        messagingSenderId: "439154731895",
+        appId: "1:439154731895:web:1cf3581dfc8c0ea7e04f72"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const blockLabels = {
+        sabado: {
+            am: 'SÁBADO • SERVICIO AM',
+            pm: 'SÁBADO • SERVICIO PM'
+        },
+        domingo: {
+            am: 'DOMINGO 6 DIC • AM'
+        }
+    };
+
+    let cronogramaGlobal = {};
+    let cancionesCatalogo = [];
+    let currentDay = 'sabado', currentShift = 'am';
+    let editingSongId = null;
+
+    window.switchMainTab = function(tab) {
+        document.getElementById('btn-tab-cronograma').classList.toggle('active', tab === 'cronograma');
+        document.getElementById('btn-tab-libreria').classList.toggle('active', tab === 'libreria');
+        document.getElementById('section-cronograma').classList.toggle('hidden', tab !== 'cronograma');
+        document.getElementById('section-libreria').classList.toggle('hidden', tab !== 'libreria');
+    }
+
+    window.toggleModal = function(show) {
+        if(!show) {
+            editingSongId = null;
+            document.getElementById('form-upload-libreria').reset();
+            document.querySelector('#upload-modal .panel-title').innerText = "Nueva Canción de Catálogo";
+            document.getElementById('btn-upload-lib').innerText = "Subir y Registrar Canción";
+        }
+        document.getElementById('upload-modal').classList.toggle('open', show);
+    }
+
+    // Registrar y Subir recurso
+    document.getElementById('form-upload-libreria').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('btn-upload-lib');
+        btn.innerText = "Subiendo archivos...";
+        btn.disabled = true;
+
+        const title = document.getElementById('lib-title').value;
+        const author = document.getElementById('lib-author').value;
+        const key = document.getElementById('lib-key').value;
+        const bpm = document.getElementById('lib-bpm').value;
+        const mp3File = document.getElementById('lib-mp3').files[0];
+        const pdfFile = document.getElementById('lib-pdf').files[0];
+
+        let audioUrl = "", pdfUrl = "";
+
+        try {
+            if (mp3File) {
+                const audioRef = ref(storage, `canciones/${Date.now()}_${mp3File.name}`);
+                await uploadBytes(audioRef, mp3File);
+                audioUrl = await getDownloadURL(audioRef);
+            }
+            if (pdfFile) {
+                const pdfRef = ref(storage, `pdfs/${Date.now()}_${pdfFile.name}`);
+                await uploadBytes(pdfRef, pdfFile);
+                pdfUrl = await getDownloadURL(pdfRef);
+            }
+
+            const songData = { title, author, key, bpm };
+            
+            if (editingSongId) {
+                if (audioUrl) songData.audioUrl = audioUrl;
+                if (pdfUrl) songData.pdfUrl = pdfUrl;
+
+                await updateDoc(doc(db, "libreria_canciones", editingSongId), songData);
+                alert("¡Canción actualizada con éxito!");
+            } else {
+                songData.audioUrl = audioUrl;
+                songData.pdfUrl = pdfUrl;
+
+                await addDoc(collection(db, "libreria_canciones"), songData);
+                alert("¡Canción añadida con éxito al catálogo!");
+            }
+
+            document.getElementById('form-upload-libreria').reset();
+            toggleModal(false);
+            await loadCatalogo();
+            renderFormBlock();
+        } catch (err) {
+            console.error(err);
+            alert("Error al procesar la canción.");
+        } finally {
+            btn.innerText = "Subir y Registrar Canción";
+            btn.disabled = false;
+        }
+    });
+
+    async function loadCatalogo() {
+        const snap = await getDocs(collection(db, "libreria_canciones"));
+        cancionesCatalogo = [];
+        snap.forEach(doc => cancionesCatalogo.push({ id: doc.id, ...doc.data() }));
+        renderCatalogDOM(cancionesCatalogo);
+    }
+
+    function renderCatalogDOM(list) {
+        const container = document.getElementById('catalog-container');
+        if(list.length === 0) {
+            container.innerHTML = `<div style="grid-column: 1/-1; color: var(--h29-ink-soft); font-size:13px; text-align:center; padding: 20px;">No se encontraron canciones en la librería.</div>`;
+            return;
+        }
+        container.innerHTML = list.map(c => `
+            <div class="catalog-card">
+                <div class="catalog-badges">
+                    <div class="badge-file ${c.audioUrl ? 'active-file' : ''}">MP3</div>
+                    <div class="badge-file ${c.pdfUrl ? 'active-file' : ''}">PDF</div>
+                </div>
+                <h4 class="catalog-card-title">${c.title}</h4>
+                <div class="catalog-card-author">${c.author || 'Autor no especificado'}</div>
+                <div class="catalog-card-meta">
+                    <span>TONO: <strong>${c.key}</strong></span>
+                    <span>BPM: <strong>${c.bpm}</strong></span>
+                </div>
+                <button type="button" onclick="editSongCatalog('${c.id}')" style="position: absolute; bottom: 12px; right: 12px; background: none; border: none; cursor: pointer; font-size: 14px;" title="Editar">✏️</button>
+            </div>
+        `).join('');
+    }
+
+    window.filterCatalog = function() {
+        const query = document.getElementById('lib-search-input').value.toLowerCase();
+        const filtered = cancionesCatalogo.filter(c => 
+            c.title.toLowerCase().includes(query) || 
+            (c.author && c.author.toLowerCase().includes(query))
+        );
+        renderCatalogDOM(filtered);
+    }
+
+    async function loadCronogramaInicial() {
+        await loadCatalogo();
+        const docSnap = await getDoc(doc(db, "cronograma", "eventos"));
+        if (docSnap.exists()) cronogramaGlobal = docSnap.data();
+        renderFormBlock();
+    }
+
+    window.renderFormBlock = function() {
+        const label = blockLabels[currentDay]?.[currentShift] || `${currentDay.toUpperCase()} ${currentShift.toUpperCase()}`;
+        document.getElementById('block-display-title').innerText = `Editando: ${label}`;
+        const sCont = document.getElementById('songs-container'); sCont.innerHTML = '';
+        const currentSongs = cronogramaGlobal[currentDay]?.[currentShift]?.canciones || [];
+        currentSongs.forEach(song => addSongRow(song.id, song.tono, song.bpm));
+
+        const tCont = document.getElementById('team-container'); tCont.innerHTML = '';
+        const currentTeam = cronogramaGlobal[currentDay]?.[currentShift]?.musicos || [];
+        currentTeam.forEach(m => addTeamRow(m.rol, m.nombre));
+    }
+
+    window.addSongRow = function(selectedId = '', tono = '', bpm = '') {
+        const div = document.createElement('div');
+        div.className = 'dynamic-row song-item';
+        let options = cancionesCatalogo.map(c => `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.title}</option>`).join('');
+        div.innerHTML = `
+            <select style="flex:2;" onchange="updateSongMeta(this)">
+                <option value="">-- Selecciona --</option>${options}
+            </select>
+            <input type="text" placeholder="Tono" value="${tono}" style="flex:0.5; text-align:center;">
+            <input type="number" placeholder="BPM" value="${bpm}" style="flex:0.6; text-align:center;">
+            <button type="button" class="btn-del" onclick="this.parentElement.remove()">×</button>
+        `;
+        document.getElementById('songs-container').appendChild(div);
+    }
+
+    window.updateSongMeta = function(selectEl) {
+        const song = cancionesCatalogo.find(c => c.id === selectEl.value);
+        if (song) {
+            const row = selectEl.parentElement;
+            row.querySelectorAll('input')[0].value = song.key;
+            row.querySelectorAll('input')[1].value = song.bpm;
+        }
+    }
+
+    window.saveCronogramaBlock = async function() {
+        const canciones = [];
+        document.querySelectorAll('.song-item').forEach(row => {
+            const sel = row.querySelector('select');
+            const ins = row.querySelectorAll('input');
+            if(sel.value) {
+                const target = cancionesCatalogo.find(c => c.id === sel.value);
+                canciones.push({ 
+                    id: sel.value, 
+                    titulo: target.title, 
+                    author: target.author || '',
+                    tono: ins[0].value, 
+                    bpm: ins[1].value, 
+                    audioUrl: target.audioUrl || '', 
+                    pdfUrl: target.pdfUrl || '' 
+                });
+            }
+        });
+
+        const musicos = [];
+        document.querySelectorAll('.team-item').forEach(row => {
+            const ins = row.querySelectorAll('input');
+            if(ins[0].value) musicos.push({ rol: ins[0].value, nombre: ins[1].value });
+        });
+
+        if(!cronogramaGlobal[currentDay]) cronogramaGlobal[currentDay] = {};
+        cronogramaGlobal[currentDay][currentShift] = { canciones, musicos };
+        await setDoc(doc(db, "cronograma", "eventos"), cronogramaGlobal);
+        alert("¡Sincronizado con éxito!");
+    }
+
+    window.switchAdminBlock = function(day, shift, btnEl) {
+        if (!blockLabels[day]?.[shift]) return;
+        document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+        if (btnEl) btnEl.classList.add('active');
+        currentDay = day; currentShift = shift;
+        renderFormBlock();
+    }
+
+    document.getElementById('form-live').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        await setDoc(doc(db, "tablero_alabanza", "ensancha_actual"), {
+            cancionActual: {
+                titulo: document.getElementById('live-title-inp').value,
+                tono: document.getElementById('live-key-inp').value,
+                tempo: document.getElementById('live-bpm-inp').value,
+                secuencia: document.getElementById('live-seq-inp').value || 'Estructura libre'
+            },
+            siguienteCancion: document.getElementById('live-next-inp').value || 'Final del servicio'
+        });
+        alert("¡Altar actualizado!");
+    });
+
+    window.editSongCatalog = function(id) {
+        const song = cancionesCatalogo.find(c => c.id === id);
+        if (!song) return;
+
+        editingSongId = id;
+        document.querySelector('#upload-modal .panel-title').innerText = "Editar Canción de Catálogo";
+        document.getElementById('btn-upload-lib').innerText = "Guardar Cambios";
+
+        document.getElementById('lib-title').value = song.title;
+        document.getElementById('lib-author').value = song.author || '';
+        document.getElementById('lib-key').value = song.key;
+        document.getElementById('lib-bpm').value = song.bpm;
+
+        toggleModal(true);
+    }
+
+    loadCronogramaInicial();
+</script>
+<script>
+    function addTeamRow(rol='', nombre='') {
+        const div = document.createElement('div'); div.className = 'dynamic-row team-item';
+        div.innerHTML = `
+            <input type="text" placeholder="Rol" value="${rol}" style="flex: 1;">
+            <input type="text" placeholder="Nombre" value="${nombre}" style="flex: 1.5;">
+            <button type="button" class="btn-del" onclick="this.parentElement.remove()">×</button>
+        `;
+        document.getElementById('team-container').appendChild(div);
+    }
+</script>
+</body>
+</html>
